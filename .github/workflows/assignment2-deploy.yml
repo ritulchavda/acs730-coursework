@@ -2,7 +2,10 @@ name: Assignment 2 Deploy
 
 on:
   push:
-    branches: [main, assignment2-submission]
+    branches: [main]
+    paths: ['assignment2/**']
+  pull_request:
+    branches: [main]
     paths: ['assignment2/**']
   workflow_dispatch:
 
@@ -15,6 +18,7 @@ concurrency:
 
 jobs:
   configure:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
