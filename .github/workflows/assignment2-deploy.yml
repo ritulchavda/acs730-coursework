@@ -1,0 +1,78 @@
+name: Assignment 2 Deploy
+
+on:
+  push:
+    branches: [main, assignment2-submission]
+    paths: ['assignment2/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assignment2-deploy
+  cancel-in-progress: false
+
+jobs:
+  configure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      AWS_DEFAULT_REGION: us-east-1
+      TF_VAR_subnet_id: subnet-03cca9b9be173a622
+      AWS_PAGER: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Configure temporary AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: us-east-1
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+
+      - name: Install Ansible and Session Manager plugin
+        run: |
+          python -m pip install 'ansible-core~=2.20.0' 'boto3>=1.38.23'
+          ansible-galaxy collection install 'amazon.aws:>=11.3.0,<13.0.0'
+          curl -fsSL \
+            https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb \
+            -o /tmp/session-manager-plugin.deb
+          sudo dpkg -i /tmp/session-manager-plugin.deb
+          session-manager-plugin
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.10.3'
+          terraform_wrapper: false
+
+      - name: Set the SSM transfer bucket
+        run: |
+          account_id=$(aws sts get-caller-identity --query Account --output text)
+          bucket="acs730-tfstate-${account_id}"
+          aws s3api head-bucket --bucket "$bucket"
+          echo "ASSIGNMENT2_SSM_BUCKET=$bucket" >> "$GITHUB_ENV"
+
+      - name: Terraform init
+        run: terraform -chdir=assignment2/terraform init -input=false -lockfile=readonly
+
+      - name: Terraform apply
+        run: terraform -chdir=assignment2/terraform apply -input=false -auto-approve -no-color
+
+      - name: Configure EC2 over SSM and verify idempotency
+        run: |
+          instance_id=$(terraform -chdir=assignment2/terraform output -raw instance_id)
+          bash assignment2/scripts/configure-web.sh "$instance_id"
+
+      - name: Destroy test infrastructure
+        if: always()
+        run: |
+          if [[ -s assignment2/terraform/terraform.tfstate ]]; then
+            terraform -chdir=assignment2/terraform destroy -input=false -auto-approve -no-color
+          fi
