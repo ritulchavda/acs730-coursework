@@ -1,0 +1,6 @@
+---
+- name: Configure the Assignment 2 web server
+  hosts: role_web
+  become: true
+  roles:
+    - webserver
