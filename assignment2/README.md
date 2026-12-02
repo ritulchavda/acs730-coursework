@@ -1,5 +1,9 @@
 # Assignment 2
 
-Instructions for this section will be provided in class and on Blackboard when we reach it.
+This project compares an Nginx server configured after EC2 launch with Ansible
+against the same server preconfigured in a Packer golden AMI.
 
-Put your work for Assignment 2 in this folder.
+- [Terraform configuration](terraform/)
+- [Ansible inventory and role](ansible/)
+- [Packer build](packer/)
+- [Benchmark and deployment evidence](evidence/)
