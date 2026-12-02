@@ -18,7 +18,7 @@ I chose **Option A, Ansible over AWS Systems Manager Session Manager (SSM)**. Th
 
 SSM lets the GitHub-hosted runner reach the instance with the same temporary AWS credentials used by Terraform. The existing S3 state bucket provides file transfer for Ansible. The instance security group has no inbound rules, and the workflow requires no SSH private key.
 
-Workflow: [Assignment 2 Deploy](../.github/workflows/assignment2-deploy.yml). GitHub Actions run verification is pending.
+Workflow: [Assignment 2 Deploy](../.github/workflows/assignment2-deploy.yml). The deployment and cleanup passed in [GitHub Actions run #4](https://github.com/ritulchavda/acs730-coursework/actions/runs/46957931268). See the [pipeline screenshot](evidence/pipeline-run.png).
 
 ## Golden AMI and boot-time results
 
