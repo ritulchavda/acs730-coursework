@@ -1,0 +1,14 @@
+deployment.apps/lab7-web
+REVISION  CHANGE-CAUSE
+1         <none>
+4         <none>
+5         <none>
+
+deployment.apps/lab7-web rolled back
+Waiting for deployment "lab7-web" rollout to finish: 1 old replicas are pending termination...
+deployment "lab7-web" successfully rolled out
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+lab7-web   2/2     2            2           38m
+{"status":"ok","version":"dev"}
+
+HTTP 200
