@@ -1,0 +1,24 @@
+Identity: system:serviceaccount:lab7:lab7-deployer
+
+$ kubectl auth can-i patch deployments.apps/lab7-web -n lab7
+yes
+
+$ kubectl auth can-i watch deployments.apps/lab7-web -n lab7
+yes
+
+$ kubectl auth can-i patch deployments.apps/another-app -n lab7
+no
+
+$ kubectl auth can-i patch deployments.apps/lab7-web -n default
+no
+
+$ kubectl auth can-i get secrets/lab7-secret -n lab7
+no
+
+$ kubectl auth can-i list nodes
+Warning: resource 'nodes' is not namespace scoped
+
+no
+
+Verifying rollout status as lab7-deployer
+deployment "lab7-web" successfully rolled out

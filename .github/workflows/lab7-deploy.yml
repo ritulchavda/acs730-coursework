@@ -1,0 +1,38 @@
+name: Lab 7 Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab4/**'
+      - '.github/workflows/lab7-deploy.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab7-deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, lab7-ec2]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Build and load the Week 4 image
+        run: |
+          image="acs730-lab4:${GITHUB_SHA}"
+          docker build -t "$image" ./lab4
+          kind load docker-image "$image" --name lab7
+
+      - name: Deploy and verify rollout
+        run: |
+          export KUBECONFIG="$HOME/.kube/lab7-deployer.yaml"
+          test -s "$KUBECONFIG"
+          image="acs730-lab4:${GITHUB_SHA}"
+          kubectl -n lab7 set image deployment/lab7-web web="$image"
+          kubectl -n lab7 rollout status deployment/lab7-web --timeout=120s
