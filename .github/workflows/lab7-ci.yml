@@ -1,0 +1,32 @@
+name: Lab 7 CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Validate Kubernetes manifests
+        run: |
+          release=https://github.com/yannh/kubeconform/releases/download/v0.7.0
+          archive=kubeconform-linux-amd64.tar.gz
+          tool_dir=$(mktemp -d)
+
+          curl -fsSL "$release/$archive" -o "$tool_dir/$archive"
+          curl -fsSL "$release/CHECKSUMS" -o "$tool_dir/CHECKSUMS"
+          (
+            cd "$tool_dir"
+            sha256sum --ignore-missing --check CHECKSUMS
+            tar -xzf "$archive" kubeconform
+          )
+
+          "$tool_dir/kubeconform" -strict -summary \
+            -kubernetes-version 1.35.0 lab7/k8s/

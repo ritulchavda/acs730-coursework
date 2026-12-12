@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab7-config
+  namespace: lab7
+data:
+  VERSION: "lab7"
