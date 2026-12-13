@@ -1,0 +1,24 @@
+ACS730 Lab 8 - IAM Permission Test
+Date: 2026-12-13
+Student: Ritul Sunil Chavda
+
+Test 1: EC2 Workstation
+Identity: LabRole
+Command: aws iam create-policy
+Policy: lab8-deploy-policy
+Result: Successful
+Cleanup: Policy deleted and deletion verified.
+
+Test 2: AWS CloudShell
+Identity: voclabs
+Command: aws iam create-policy
+Policy: lab8-permission-test
+Result: Successful
+Cleanup: Policy deleted and deletion verified.
+
+Observation:
+The lab instructions expected an AccessDenied response.
+However, both identities allowed their respective policy
+creation requests in this AWS Learner Lab environment.
+Neither policy was attached to a user, group or role.
+Both temporary policies were deleted after testing.
