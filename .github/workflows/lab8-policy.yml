@@ -1,0 +1,36 @@
+name: Lab 8 Security Policy
+
+on:
+  push:
+    branches:
+      - main
+      - lab8-submission
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tfsec:
+    name: tfsec (HIGH and above)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install tfsec
+        run: |
+          curl -fsSL https://github.com/aquasecurity/tfsec/releases/download/v1.28.14/tfsec-linux-amd64 \
+            -o /tmp/tfsec
+          chmod +x /tmp/tfsec
+          sudo install -m 755 /tmp/tfsec /usr/local/bin/tfsec
+          tfsec --version
+
+      - name: Run tfsec security gate
+        run: tfsec lab8 --minimum-severity HIGH
