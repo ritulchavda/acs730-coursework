@@ -36,10 +36,17 @@ variable "vpc_cidr" {
   default     = "10.40.0.0/16"
 }
 
-variable "app_port" {
-  description = "TCP port the application container listens on."
-  type        = number
-  default     = 8000
+variable "allowed_cidr" {
+  description = "Trusted IPv4 CIDR permitted to access the application NodePort."
+  type        = string
+
+  validation {
+    condition = (
+      can(cidrnetmask(var.allowed_cidr)) &&
+      try(tonumber(split("/", var.allowed_cidr)[1]) > 0, false)
+    )
+    error_message = "Provide a valid restricted IPv4 CIDR."
+  }
 }
 
 locals {
@@ -69,18 +76,18 @@ resource "aws_subnet" "app" {
   })
 }
 
-# Written in a hurry by somebody who wanted the demo to work.
+# Restrict application access to the configured trusted network.
 resource "aws_security_group" "app" {
   name        = "${var.project}-app"
   description = "Application node access"
   vpc_id      = aws_vpc.app.id
 
   ingress {
-    description = "Application and node ports"
-    from_port   = 0
-    to_port     = 65535
+    description = "Allow trusted clients to access the application NodePort"
+    from_port   = 30080
+    to_port     = 30080
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.allowed_cidr]
   }
 
   egress {
