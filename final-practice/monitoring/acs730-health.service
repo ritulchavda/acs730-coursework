@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish ACS730 application health to CloudWatch
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+ExecStart=/home/ec2-user/acs730-final/final-practice/monitoring/publish-health.sh

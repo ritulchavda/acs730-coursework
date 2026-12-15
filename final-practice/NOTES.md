@@ -1,9 +1,4 @@
-# Final Practice -- Notes
+# Application Monitoring
 
-## Task 5: the monitoring signal
-
-<!-- Replace this line with one sentence naming the signal your alarm or panel
-     watches, and what it would have told you about the broken Deployment in
-     Task 2 had it existed beforehand. -->
-
-TODO
+The ApplicationHealthy metric would have dropped to zero if the incorrect container port left the deployment without ready pods to serve requests at /healthz.
+I chose a threshold below 1 for two consecutive one-minute periods so that a brief startup delay would not trigger an unnecessary alert while a sustained outage would.

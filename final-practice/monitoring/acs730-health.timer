@@ -1,0 +1,10 @@
+[Unit]
+Description=Check ACS730 application health every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Unit=acs730-health.service
+
+[Install]
+WantedBy=timers.target
