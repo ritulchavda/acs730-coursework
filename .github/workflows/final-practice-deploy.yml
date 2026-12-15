@@ -7,6 +7,8 @@ on:
     paths:
       - 'final-practice/**'
       - '.github/workflows/final-practice-deploy.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -47,6 +49,7 @@ jobs:
         run: tfsec final-practice/terraform --minimum-severity HIGH --no-color
 
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     name: deploy to kubernetes
     needs: policy-gate
     runs-on: self-hosted
@@ -71,9 +74,9 @@ jobs:
           kubectl apply -f final-practice/k8s/configmap.yaml
           kubectl apply -f final-practice/k8s/service.yaml
 
-          CURRENT_IMAGE=$(kubectl -n "$NS" get deployment acs730-web             --ignore-not-found             -o jsonpath='{.spec.template.spec.containers[0].image}')
+          CURRENT_IMAGE=$(kubectl -n "$NS" get deployment acs730-web --ignore-not-found -o jsonpath='{.spec.template.spec.containers[0].image}')
 
-          kubectl set image --local             -f final-practice/k8s/deployment.yaml             "web=${CURRENT_IMAGE:-$IMAGE}"             -o yaml | kubectl apply -f -
+          sed "s|image: acs730-web:final-practice|image: ${CURRENT_IMAGE:-$IMAGE}|" final-practice/k8s/deployment.yaml | kubectl apply -f -
 
       - name: Update the Deployment image
         run: |
