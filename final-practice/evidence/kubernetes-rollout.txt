@@ -1,0 +1,15 @@
+deployment "acs730-web" successfully rolled out
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+acs730-web   2/2     2            2           60s
+NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE          NOMINATED NODE   READINESS GATES
+acs730-web-8c687c8cd-9bh8q   1/1     Running   0          61s   10.244.1.5   lab7-worker   <none>           <none>
+acs730-web-8c687c8cd-rjqkx   1/1     Running   0          61s   10.244.1.4   lab7-worker   <none>           <none>
+NAME         TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+acs730-web   NodePort   10.96.168.77   <none>        80:30080/TCP   1s
+NAME               ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+acs730-web-bz5t4   IPv4          8000    10.244.1.4,10.244.1.5   1s
+===== SECURITY CONTEXT =====
+{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsNonRoot":true,"runAsUser":10001}
+===== HEALTH CHECK =====
+{"status":"ok"}
+
