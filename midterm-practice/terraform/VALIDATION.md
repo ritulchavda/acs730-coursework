@@ -1,11 +1,9 @@
 # Terraform Validation
 
-The GitHub Actions workflow checks Terraform formatting and
-configuration validity before running Terraform plan and
-apply operations against LocalStack.
+Run the following commands to verify the configuration.
 
-Local validation commands:
+    terraform fmt -check -recursive
+    terraform init -backend=false
+    terraform validate
 
-- terraform fmt -check -recursive
-- terraform init -backend=false
-- terraform validate
+The LocalStack workflow verifies Terraform plan and apply.
