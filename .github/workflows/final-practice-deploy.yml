@@ -55,7 +55,7 @@ jobs:
     runs-on: self-hosted
     env:
       KUBECONFIG: /home/ec2-user/.kube/config
-      CLUSTER: acs730
+      CLUSTER: lab7
       NS: acs730-final
       IMAGE: acs730-web:${{ github.sha }}
     steps:
@@ -69,14 +69,44 @@ jobs:
 
       - name: Apply manifests
         run: |
+          set -euo pipefail
           kubectl apply -f final-practice/k8s/namespace.yaml
-          kubectl apply -f final-practice/k8s/
+          kubectl apply -f final-practice/k8s/configmap.yaml
+          kubectl apply -f final-practice/k8s/service.yaml
 
-      - name: Update the Deployment to this commit's image
-        run: kubectl -n "$NS" set image deployment/acs730-web "web=$IMAGE"
+          CURRENT_IMAGE=$(kubectl -n "$NS" get deployment acs730-web             --ignore-not-found             -o jsonpath='{.spec.template.spec.containers[0].image}')
+
+          kubectl set image --local             -f final-practice/k8s/deployment.yaml             "web=${CURRENT_IMAGE:-$IMAGE}"             -o yaml | kubectl apply -f -
+
+      - name: Update the Deployment image
+        run: |
+          kubectl -n "$NS" set image deployment/acs730-web "web=$IMAGE"
+
+      - name: Verify rollout
+        id: rollout
+        run: |
+          kubectl -n "$NS" rollout status deployment/acs730-web --timeout=120s
 
       - name: Smoke test
-        run: curl -fsS http://localhost:30080/healthz
+        id: smoke
+        run: |
+          set -euo pipefail
+          NODE_IP=$(kubectl get node lab7-worker -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}')
+          export NODE_IP
+          timeout 30s bash -c '
+            until curl -fsS --connect-timeout 2 --max-time 3 "http://${NODE_IP}:30080/healthz"; do
+              echo "Waiting for application health check..."
+              sleep 2
+            done
+          '
+
+      - name: Rollback failed deployment
+        if: failure() && (steps.rollout.outcome == 'failure' || steps.smoke.outcome == 'failure')
+        run: |
+          echo "Deployment verification failed. Rolling back."
+          kubectl -n "$NS" rollout undo deployment/acs730-web
+          kubectl -n "$NS" rollout status deployment/acs730-web --timeout=120s
+          exit 1
 
       - name: Diagnostics on failure
         if: failure()
